@@ -91,7 +91,7 @@ body {
 	display: grid;
 	grid-template-columns: 1.6fr 0.9fr;
 	gap: 2.5em;
-	align-items: center;
+	align-items: end;
 }
 
 .portfolio-intro h2 {
@@ -168,6 +168,124 @@ body {
 .feature-box span {
 	font-size: 0.9em;
 	color: rgba(255, 255, 255, 0.75);
+}
+
+/* Logo card: white tile with pointer tilt, glare, float and click pulse */
+.feature-box.feature-image {
+	--rx: 0deg;
+	--ry: 0deg;
+	--px: 0px;
+	--py: 0px;
+	--gx: 50%;
+	--gy: 50%;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	max-width: 260px;
+	justify-self: end;
+	aspect-ratio: 1 / 1;
+	padding: 0;
+	overflow: hidden;
+	background: #fff;
+	border-color: rgba(255, 255, 255, 0.6);
+	box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.55);
+	cursor: pointer;
+	transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+	transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
+	animation: feature-card-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s backwards;
+}
+
+.feature-box.feature-image.is-tilting {
+	transition: transform 0.12s ease-out, box-shadow 0.4s ease;
+}
+
+.feature-box.feature-image:hover {
+	box-shadow: 0 28px 55px -22px rgba(0, 0, 0, 0.65);
+}
+
+.feature-image .feature-logo {
+	position: relative;
+	z-index: 1;
+	display: block;
+	width: 72%;
+	height: auto;
+	transform: translate(var(--px), var(--py));
+	filter: drop-shadow(0 10px 14px rgba(15, 45, 80, 0.22)) drop-shadow(0 3px 4px rgba(15, 45, 80, 0.12));
+	transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s ease;
+	animation:
+		feature-logo-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s backwards,
+		feature-logo-float 6s ease-in-out 1.4s infinite;
+}
+
+.feature-image.is-tilting .feature-logo {
+	transition: transform 0.12s ease-out, scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s ease;
+}
+
+.feature-image:hover .feature-logo {
+	scale: 1.05;
+	filter: drop-shadow(0 18px 20px rgba(15, 45, 80, 0.28)) drop-shadow(0 5px 6px rgba(15, 45, 80, 0.14));
+}
+
+.feature-image .feature-glare {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: radial-gradient(circle at var(--gx) var(--gy), rgba(30, 117, 187, 0.14), rgba(39, 165, 117, 0.06) 35%, transparent 65%);
+	opacity: 0;
+	transition: opacity 0.4s ease;
+}
+
+.feature-image:hover .feature-glare {
+	opacity: 1;
+}
+
+.feature-image::after {
+	content: '';
+	position: absolute;
+	inset: 50% auto auto 50%;
+	width: 40%;
+	aspect-ratio: 1 / 1;
+	border: 2px solid rgba(39, 165, 117, 0.6);
+	border-radius: 50%;
+	pointer-events: none;
+	opacity: 0;
+	translate: -50% -50%;
+}
+
+.feature-image.is-pulsing::after {
+	animation: feature-pulse 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes feature-card-in {
+	from { opacity: 0; translate: 0 24px; }
+	to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes feature-logo-in {
+	from { opacity: 0; scale: 0.85; }
+	to { opacity: 1; scale: 1; }
+}
+
+@keyframes feature-logo-float {
+	0%, 100% { translate: 0 0; }
+	50% { translate: 0 -6px; }
+}
+
+@keyframes feature-pulse {
+	from { opacity: 1; scale: 0.6; }
+	to { opacity: 0; scale: 2.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.feature-box.feature-image,
+	.feature-image .feature-logo,
+	.feature-image.is-pulsing::after {
+		animation: none;
+		transition: none;
+		transform: none;
+	}
 }
 
 .portfolio-section {
