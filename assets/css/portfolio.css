@@ -1019,19 +1019,5 @@ body {
 }
 
 #thumbnails .project-card-wide .project-visual.project-artwork {
-	aspect-ratio: auto;
-	height: 24em;
-	padding: 1em;
-}
-
-#thumbnails .project-card-wide .project-artwork img {
-	object-fit: contain;
-}
-
-@media screen and (max-width: 600px) {
-	#thumbnails .project-card-wide .project-visual.project-artwork {
-		height: auto;
-		aspect-ratio: 16 / 9;
-		padding: 0;
-	}
+	height: auto;
 }
