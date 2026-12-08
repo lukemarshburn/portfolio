@@ -623,3 +623,53 @@ body {
 		height: 12em;
 	}
 }
+
+/* Preview zoom: fit-to-screen by default, click for 100% with drag/scroll panning */
+.image-preview-stage {
+	max-width: 88vw;
+	max-height: 82vh;
+	overflow: hidden;
+}
+
+.image-preview.can-zoom .image-preview-stage img {
+	cursor: zoom-in;
+}
+
+.image-preview.is-loading .image-preview-stage img {
+	opacity: 0.35;
+}
+
+.image-preview.is-zoomed .image-preview-stage {
+	width: 88vw;
+	height: 82vh;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.image-preview.is-zoomed .image-preview-stage img {
+	max-width: none;
+	max-height: none;
+	cursor: grab;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+.image-preview.is-zoomed .image-preview-stage img:active {
+	cursor: grabbing;
+}
+
+.image-preview-hint {
+	display: none;
+	position: absolute;
+	top: 0.85rem;
+	left: 1rem;
+	margin: 0;
+	font-size: 0.7rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.6);
+}
+
+.image-preview.can-zoom .image-preview-hint {
+	display: block;
+}

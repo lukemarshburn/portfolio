@@ -616,7 +616,10 @@
 		</div>
 		<dialog id="image-preview" class="image-preview" aria-label="Image preview">
 			<button class="image-preview-close" type="button" aria-label="Close image preview">&times;</button>
-			<img id="image-preview-content" src="" alt="" />
+			<div class="image-preview-stage">
+				<img id="image-preview-content" src="" alt="" />
+			</div>
+			<p class="image-preview-hint" aria-hidden="true">Click to zoom &middot; drag to pan</p>
 		</dialog>
 		<script src="assets/js/main.js"></script>
 	</body>

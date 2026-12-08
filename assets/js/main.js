@@ -21,16 +21,87 @@ backgroundToggle.addEventListener('click', function() {
 const imagePreview = document.getElementById('image-preview');
 const imagePreviewContent = document.getElementById('image-preview-content');
 const imagePreviewClose = imagePreview.querySelector('.image-preview-close');
+const imagePreviewStage = imagePreview.querySelector('.image-preview-stage');
 
 document.querySelectorAll('.project-artwork a').forEach(function(link) {
 	link.addEventListener('click', function(event) {
 		event.preventDefault();
 
 		const image = link.querySelector('img');
+		setPreviewZoom(false);
+		imagePreview.classList.remove('can-zoom');
+		imagePreview.classList.add('is-loading');
 		imagePreviewContent.src = link.href;
 		imagePreviewContent.alt = image.alt;
 		imagePreview.showModal();
 	});
+});
+
+// Full-size preview: click the image to view it at 100% and drag (or scroll) to pan.
+function previewIsDownscaled() {
+	return imagePreviewContent.naturalWidth > imagePreviewContent.clientWidth + 8 ||
+		imagePreviewContent.naturalHeight > imagePreviewContent.clientHeight + 8;
+}
+
+function setPreviewZoom(zoomed, event) {
+	if (!zoomed) {
+		imagePreview.classList.remove('is-zoomed');
+		imagePreviewStage.scrollTo(0, 0);
+		return;
+	}
+
+	// Remember where on the image the click landed so that spot stays under the pointer.
+	const rect = imagePreviewContent.getBoundingClientRect();
+	const fx = event ? (event.clientX - rect.left) / rect.width : 0.5;
+	const fy = event ? (event.clientY - rect.top) / rect.height : 0.5;
+	const px = event ? event.clientX : rect.left + rect.width / 2;
+	const py = event ? event.clientY : rect.top + rect.height / 2;
+
+	imagePreview.classList.add('is-zoomed');
+
+	const box = imagePreviewStage.getBoundingClientRect();
+	imagePreviewStage.scrollLeft = fx * imagePreviewContent.offsetWidth - (px - box.left);
+	imagePreviewStage.scrollTop = fy * imagePreviewContent.offsetHeight - (py - box.top);
+}
+
+imagePreviewContent.addEventListener('load', function() {
+	imagePreview.classList.remove('is-loading');
+	imagePreview.classList.toggle('can-zoom', previewIsDownscaled());
+});
+
+let previewDrag = null;
+
+imagePreviewContent.addEventListener('pointerdown', function(event) {
+	if (!imagePreview.classList.contains('is-zoomed') || event.pointerType !== 'mouse') return;
+	previewDrag = { x: event.clientX, y: event.clientY, left: imagePreviewStage.scrollLeft, top: imagePreviewStage.scrollTop, moved: false };
+	imagePreviewContent.setPointerCapture(event.pointerId);
+	event.preventDefault();
+});
+
+imagePreviewContent.addEventListener('pointermove', function(event) {
+	if (!previewDrag) return;
+	const dx = event.clientX - previewDrag.x;
+	const dy = event.clientY - previewDrag.y;
+	if (Math.abs(dx) + Math.abs(dy) > 4) previewDrag.moved = true;
+	imagePreviewStage.scrollLeft = previewDrag.left - dx;
+	imagePreviewStage.scrollTop = previewDrag.top - dy;
+});
+
+imagePreviewContent.addEventListener('pointerup', function() {
+	setTimeout(function() { previewDrag = null; }, 0);
+});
+
+imagePreviewContent.addEventListener('click', function(event) {
+	if (previewDrag && previewDrag.moved) return;
+	if (imagePreview.classList.contains('is-zoomed')) {
+		setPreviewZoom(false);
+	} else if (imagePreview.classList.contains('can-zoom')) {
+		setPreviewZoom(true, event);
+	}
+});
+
+imagePreview.addEventListener('close', function() {
+	setPreviewZoom(false);
 });
 
 imagePreviewClose.addEventListener('click', function() {
