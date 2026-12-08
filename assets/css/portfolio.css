@@ -879,3 +879,14 @@ body {
 		transition: none;
 	}
 }
+
+/* Landscape pieces in a 3-column grid take two columns */
+.project-card-span2 {
+	grid-column: span 2;
+}
+
+@media screen and (max-width: 600px) {
+	.project-card-span2 {
+		grid-column: auto;
+	}
+}

@@ -110,5 +110,26 @@
   "height": 1794,
   "pages": 8,
   "hard": "covers"
+ },
+ "macro-brochure": {
+  "title": "Macro Electronics Tri-Fold Brochure",
+  "width": 792,
+  "height": 612,
+  "pages": 2,
+  "hard": "all"
+ },
+ "macro-rackcard": {
+  "title": "Macro Electronics Rack Card",
+  "width": 288,
+  "height": 648,
+  "pages": 2,
+  "hard": "all"
+ },
+ "macro-newsletter": {
+  "title": "Macro Electronics Newsletter",
+  "width": 1224,
+  "height": 792,
+  "pages": 2,
+  "hard": "all"
  }
 }
