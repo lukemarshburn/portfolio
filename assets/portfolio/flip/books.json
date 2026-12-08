@@ -132,6 +132,7 @@
   "width": 1224,
   "height": 792,
   "pages": 2,
-  "hard": "all"
+  "hard": "all",
+  "type": "halffold"
  }
 }

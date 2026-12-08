@@ -1,19 +1,30 @@
-// Tri-fold brochure viewer: a real roll fold in CSS 3D.
-// The sheet has three hinged panels: the middle panel is the base, the inside flap folds over it
-// from the right, and the front cover folds over everything from the left. Each panel is double-sided:
-// its front face shows the inside sheet, its back face the outside sheet (mirrored the way paper is).
+// Folded-piece viewer in CSS 3D: tri-fold brochures (roll fold) and half-fold newsletters/cards.
+// Each panel is double-sided: its front face shows the inside sheet, its back face the outside
+// sheet, mirrored the way paper is (the outside panel printed behind an inside panel sits at the
+// mirror position on the outside sheet).
 //
-//   outside sheet: [ inside flap | back panel | front cover ]
-//   inside sheet:  [ inside left | inside mid | inside right ]
+// Tri-fold (panels: 3)                         Half-fold (panels: 2)
+//   outside: [ inside flap | back | cover ]      outside: [ back cover | front cover ]
+//   inside:  [ left | middle | right ]          inside:  [ left | right ]
+//   base = middle; flap folds in from the        base = right half; the front cover
+//   right, then the cover over it from the left. swings over it from the left (spine).
 //
-// Steps: 0 closed (front cover) -> 1 cover opened -> 2 fully open (inside) -> 3 turned over (outside).
+// Tri-fold steps: front cover -> cover opened -> inside -> turned over (outside)
+// Half-fold steps: front cover -> inside -> back cover (closed and turned over)
 (function() {
-	const STEPS = [
-		{ label: 'Front cover', left: 180, right: -180, turn: 0, shift: 0 },
-		{ label: 'Opening', left: 0, right: -180, turn: 0, shift: 0.5 },
-		{ label: 'Inside', left: 0, right: 0, turn: 0, shift: 0 },
-		{ label: 'Outside', left: 0, right: 0, turn: 180, shift: 0 }
-	];
+	const LAYOUTS = {
+		3: [
+			{ label: 'Front cover', left: 180, right: -180, turn: 0, shift: 0 },
+			{ label: 'Opening', left: 0, right: -180, turn: 0, shift: 0.5 },
+			{ label: 'Inside', left: 0, right: 0, turn: 0, shift: 0 },
+			{ label: 'Outside', left: 0, right: 0, turn: 180, shift: 0 }
+		],
+		2: [
+			{ label: 'Front cover', left: 180, right: null, turn: 0, shift: 0 },
+			{ label: 'Inside', left: 0, right: null, turn: 0, shift: 0.5 },
+			{ label: 'Back cover', left: 180, right: null, turn: 180, shift: 0 }
+		]
+	};
 
 	function face(src, position, back) {
 		const el = document.createElement('div');
@@ -34,65 +45,74 @@
 		return el;
 	}
 
-	// opts: { outside, inside: image urls, width, height: full sheet px, onChange(step) }
+	// opts: { outside, inside: image urls, width, height: full sheet px, panels: 2 | 3, onChange(step) }
 	function create(stage, opts) {
+		const n = opts.panels === 2 ? 2 : 3;
+		const STEPS = LAYOUTS[n];
+
 		const scene = document.createElement('div');
-		scene.className = 'trifold';
+		scene.className = 'trifold' + (n === 2 ? ' tf-halffold' : '');
+		scene.style.setProperty('--tf-n', n);
 		const sheet = document.createElement('div');
 		sheet.className = 'tf-sheet';
 
-		// A panel's back face is the outside panel directly behind it on the printed sheet,
-		// which is the mirror position (left <-> right).
-		const mid = panel('tf-mid', '50%', '50%', opts.inside, opts.outside);
-		const right = panel('tf-right', '100%', '0%', opts.inside, opts.outside); // inside flap
-		const left = panel('tf-left', '0%', '100%', opts.inside, opts.outside);   // front cover
-		mid.appendChild(right);
-		mid.appendChild(left);
-		sheet.appendChild(mid);
+		let base, left, right = null;
+		if (n === 3) {
+			base = panel('tf-mid', '50%', '50%', opts.inside, opts.outside);
+			right = panel('tf-right', '100%', '0%', opts.inside, opts.outside); // inside flap
+			left = panel('tf-left', '0%', '100%', opts.inside, opts.outside);   // front cover
+			base.appendChild(right);
+		} else {
+			base = panel('tf-mid', '100%', '0%', opts.inside, opts.outside);    // inside right / back cover
+			left = panel('tf-left', '0%', '100%', opts.inside, opts.outside);   // inside left / front cover
+		}
+		base.appendChild(left);
+		sheet.appendChild(base);
 		scene.appendChild(sheet);
 		stage.appendChild(scene);
 
 		let step = 0;
-
 		let shown = STEPS[0];
 
 		function apply() {
 			const s = STEPS[step];
+			const leftMoves = s.left !== shown.left;
+			const rightMoves = right && s.right !== shown.right;
+			const folds = leftMoves || rightMoves;
 			// When both hinges move, unfold the cover before the flap and fold the flap before the cover.
-			const both = s.left !== shown.left && s.right !== shown.right;
+			const both = leftMoves && rightMoves;
 			const opening = s.left === 0;
-			const folds = s.left !== shown.left || s.right !== shown.right;
-			// Turning back to the front happens first, then the folding; turning over waits for unfolding.
+			// Turning back to the front happens before any folding; turning over waits for the folding.
 			const turnFirst = s.turn < shown.turn && folds;
-			const base = turnFirst ? 1.0 : 0;
-			left.style.transitionDelay = (base + (both && !opening ? 0.55 : 0)) + 's';
-			right.style.transitionDelay = (base + (both && opening ? 0.55 : 0)) + 's';
-			sheet.style.transitionDelay = s.turn > shown.turn && folds ? '0.7s' : '0s';
+			const delay = turnFirst ? 1.0 : 0;
+			left.style.transitionDelay = (delay + (both && !opening ? 0.55 : 0)) + 's';
+			if (right) right.style.transitionDelay = (delay + (both && opening ? 0.55 : 0)) + 's';
+			sheet.style.transitionDelay = s.turn > shown.turn && folds ? '0.85s' : '0s';
 			shown = s;
 			left.style.transform = 'translateZ(2px) rotateY(' + s.left + 'deg)';
-			right.style.transform = 'translateZ(1px) rotateY(' + s.right + 'deg)';
+			if (right) right.style.transform = 'translateZ(1px) rotateY(' + s.right + 'deg)';
 			sheet.style.transform = 'translateX(' + (s.shift * 100) + '%) rotateY(' + s.turn + 'deg)';
 			scene.dataset.step = step;
 			if (opts.onChange) opts.onChange(step);
 		}
 
-		function go(n) {
-			step = Math.max(0, Math.min(STEPS.length - 1, n));
+		function go(k) {
+			step = Math.max(0, Math.min(STEPS.length - 1, k));
 			apply();
 		}
 
 		// Panel size so the fully open sheet fits the available box.
 		function fit(availW, availH) {
-			const panelRatio = (opts.width / 3) / opts.height;
-			let h = Math.min(availH, availW / (panelRatio * 3));
+			const panelRatio = (opts.width / n) / opts.height;
+			let h = Math.min(availH, availW / (panelRatio * n));
 			const w = Math.floor(h * panelRatio);
 			h = Math.floor(h);
 			scene.style.setProperty('--tf-w', w + 'px');
 			scene.style.setProperty('--tf-h', h + 'px');
-			return w * 3;
+			return w * n;
 		}
 
-		// Click the brochure to keep unfolding; from the last step it folds back up.
+		// Click the piece to keep unfolding; from the last step it folds back up.
 		scene.addEventListener('click', function() {
 			go(step === STEPS.length - 1 ? 0 : step + 1);
 		});
@@ -117,8 +137,8 @@
 			next: function() { go(step + 1); },
 			prev: function() { go(step - 1); },
 			fit: fit,
-			// Front cover and outside views zoom into the outside sheet; open views into the inside sheet.
-			zoomSrc: function() { return step === 0 || step === 3 ? opts.outside : opts.inside; },
+			// Closed and turned-over views zoom into the outside sheet; open views into the inside sheet.
+			zoomSrc: function() { return step === 0 || step === STEPS.length - 1 ? opts.outside : opts.inside; },
 			destroy: function() { scene.remove(); }
 		};
 	}

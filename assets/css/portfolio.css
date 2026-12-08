@@ -944,7 +944,7 @@ body {
 	inset: 0;
 	background-color: #fff;
 	background-repeat: no-repeat;
-	background-size: 300% 100%;
+	background-size: calc(var(--tf-n, 3) * 100%) 100%;
 	backface-visibility: hidden;
 	-webkit-backface-visibility: hidden;
 	box-shadow: 0 0.6em 1.6em -0.6em rgba(0, 0, 0, 0.55);
@@ -979,4 +979,8 @@ body {
 		transition-duration: 0.01s;
 		transition-delay: 0s !important;
 	}
+}
+
+.tf-halffold .tf-mid > .tf-face:not(.tf-back) .tf-shade {
+	background: linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent 10%);
 }

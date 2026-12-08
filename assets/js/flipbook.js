@@ -118,14 +118,15 @@
 			bookId = id;
 			destroyBook();
 
-			if (book.type === 'trifold' && window.TriFold) {
+			if ((book.type === 'trifold' || book.type === 'halffold') && window.TriFold) {
 				titleEl.textContent = book.title;
-				hintEl.textContent = 'Click the brochure or use ← → to unfold it · Zoom for detail';
+				hintEl.textContent = 'Click it or use ← → to unfold it · Zoom for detail';
 				fold = window.TriFold.create(stage, {
 					outside: pageUrl(id, 1),
 					inside: pageUrl(id, 2),
 					width: book.width,
 					height: book.height,
+					panels: book.type === 'halffold' ? 2 : 3,
 					onChange: function() { if (fold) updateFold(); }
 				});
 				viewer.showModal();
