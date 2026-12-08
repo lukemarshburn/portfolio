@@ -182,3 +182,17 @@ if (featureCard) {
 		}
 	});
 }
+
+// Looping video cards: click to pause/play; no autoplay for people who prefer reduced motion.
+document.querySelectorAll('.project-video video').forEach(function(video) {
+	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		video.removeAttribute('autoplay');
+		video.pause();
+		video.controls = true;
+	}
+	video.addEventListener('click', function() {
+		if (video.controls) return;
+		if (video.paused) video.play();
+		else video.pause();
+	});
+});
