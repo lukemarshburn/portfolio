@@ -890,3 +890,93 @@ body {
 		grid-column: auto;
 	}
 }
+
+/* Tri-fold brochure (assets/js/trifold.js): roll fold in CSS 3D */
+.trifold {
+	--tf-w: 240px;
+	--tf-h: 560px;
+	display: flex;
+	justify-content: center;
+	width: 100%;
+	perspective: 2400px;
+	perspective-origin: 50% 40%;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.tf-sheet,
+.tf-panel {
+	transform-style: preserve-3d;
+}
+
+.tf-sheet {
+	position: relative;
+	width: var(--tf-w);
+	height: var(--tf-h);
+	transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+.tf-panel {
+	position: absolute;
+	top: 0;
+	width: var(--tf-w);
+	height: var(--tf-h);
+	transition: transform 1s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+.tf-mid {
+	left: 0;
+}
+
+/* Hinged to the middle panel's edges */
+.tf-right {
+	left: 100%;
+	transform-origin: left center;
+}
+
+.tf-left {
+	right: 100%;
+	transform-origin: right center;
+}
+
+.tf-face {
+	position: absolute;
+	inset: 0;
+	background-color: #fff;
+	background-repeat: no-repeat;
+	background-size: 300% 100%;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+	box-shadow: 0 0.6em 1.6em -0.6em rgba(0, 0, 0, 0.55);
+}
+
+.tf-face.tf-back {
+	transform: rotateY(180deg);
+}
+
+/* Soft shading near the folds so the panels read as paper */
+.tf-shade {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.tf-left > .tf-face:not(.tf-back) .tf-shade {
+	background: linear-gradient(to left, rgba(0, 0, 0, 0.12), transparent 12%);
+}
+
+.tf-right > .tf-face:not(.tf-back) .tf-shade {
+	background: linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent 12%);
+}
+
+.tf-mid > .tf-face:not(.tf-back) .tf-shade {
+	background: linear-gradient(to right, rgba(0, 0, 0, 0.06), transparent 6%, transparent 94%, rgba(0, 0, 0, 0.06));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tf-sheet,
+	.tf-panel {
+		transition-duration: 0.01s;
+		transition-delay: 0s !important;
+	}
+}

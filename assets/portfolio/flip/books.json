@@ -60,7 +60,8 @@
   "width": 1793,
   "height": 1386,
   "pages": 2,
-  "hard": "all"
+  "hard": "all",
+  "type": "trifold"
  },
  "valdosta": {
   "title": "Valdosta Hometown Promo",
@@ -116,7 +117,8 @@
   "width": 792,
   "height": 612,
   "pages": 2,
-  "hard": "all"
+  "hard": "all",
+  "type": "trifold"
  },
  "macro-rackcard": {
   "title": "Macro Electronics Rack Card",

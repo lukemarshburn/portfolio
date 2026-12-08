@@ -14,9 +14,12 @@
 	const nextBtn = viewer.querySelector('.book-next');
 	const zoomBtn = viewer.querySelector('.book-zoom');
 	const closeBtn = viewer.querySelector('.book-close');
+	const hintEl = viewer.querySelector('.book-hint');
+	const defaultHint = hintEl.textContent;
 
 	let manifest = null;
 	let flip = null;
+	let fold = null; // tri-fold brochures (assets/js/trifold.js)
 	let book = null;
 	let bookId = null;
 	let images = [];
@@ -50,7 +53,21 @@
 	}
 
 	function sizeStage() {
-		if (book) stage.style.width = fitWidth() + 'px';
+		if (!book) return;
+		if (fold) {
+			const narrow = window.innerWidth < 760;
+			const availW = window.innerWidth - (narrow ? 24 : 150);
+			const availH = window.innerHeight - (narrow ? 150 : 170);
+			stage.style.width = fold.fit(availW, availH) + 'px';
+			return;
+		}
+		stage.style.width = fitWidth() + 'px';
+	}
+
+	function updateFold() {
+		counterEl.textContent = fold.label() + ' · ' + (fold.step + 1) + ' / ' + fold.steps;
+		prevBtn.disabled = fold.step <= 0;
+		nextBtn.disabled = fold.step >= fold.steps - 1;
 	}
 
 	// Load pages near the current one; the rest stay unloaded until you get close.
@@ -87,6 +104,8 @@
 			try { flip.destroy(); } catch (e) { /* already gone */ }
 		}
 		flip = null;
+		if (fold) fold.destroy();
+		fold = null;
 		images = [];
 		stage.innerHTML = '';
 		stage.style.transform = '';
@@ -98,6 +117,23 @@
 			if (!book) return;
 			bookId = id;
 			destroyBook();
+
+			if (book.type === 'trifold' && window.TriFold) {
+				titleEl.textContent = book.title;
+				hintEl.textContent = 'Click the brochure or use ← → to unfold it · Zoom for detail';
+				fold = window.TriFold.create(stage, {
+					outside: pageUrl(id, 1),
+					inside: pageUrl(id, 2),
+					width: book.width,
+					height: book.height,
+					onChange: function() { if (fold) updateFold(); }
+				});
+				viewer.showModal();
+				sizeStage();
+				updateFold();
+				return;
+			}
+			hintEl.textContent = defaultHint;
 
 			const root = document.createElement('div');
 			root.className = 'book-root';
@@ -149,8 +185,8 @@
 
 	window.openBook = openBook;
 
-	prevBtn.addEventListener('click', function() { if (flip) flip.flipPrev(); });
-	nextBtn.addEventListener('click', function() { if (flip) flip.flipNext(); });
+	prevBtn.addEventListener('click', function() { if (fold) fold.prev(); else if (flip) flip.flipPrev(); });
+	nextBtn.addEventListener('click', function() { if (fold) fold.next(); else if (flip) flip.flipNext(); });
 
 	// Zoom: open the visible page (or the left page of a spread) in the full-size image preview.
 	function zoomPage(index) {
@@ -159,7 +195,8 @@
 	}
 
 	zoomBtn.addEventListener('click', function() {
-		if (flip) zoomPage(visiblePages()[0]);
+		if (fold && window.openImagePreview) window.openImagePreview(fold.zoomSrc(), book.title);
+		else if (flip) zoomPage(visiblePages()[0]);
 	});
 
 	stage.addEventListener('dblclick', function(event) {
@@ -177,9 +214,16 @@
 	viewer.addEventListener('close', destroyBook);
 
 	document.addEventListener('keydown', function(event) {
-		if (!viewer.open || !flip) return;
+		if (!viewer.open || (!flip && !fold)) return;
 		const preview = document.getElementById('image-preview');
 		if (preview && preview.open) return;
+		if (fold) {
+			if (event.key === 'ArrowRight' || event.key === 'PageDown') { fold.next(); event.preventDefault(); }
+			if (event.key === 'ArrowLeft' || event.key === 'PageUp') { fold.prev(); event.preventDefault(); }
+			if (event.key === 'Home') fold.go(0);
+			if (event.key === 'End') fold.go(fold.steps - 1);
+			return;
+		}
 		if (event.key === 'ArrowRight' || event.key === 'PageDown') { flip.flipNext(); event.preventDefault(); }
 		if (event.key === 'ArrowLeft' || event.key === 'PageUp') { flip.flipPrev(); event.preventDefault(); }
 		if (event.key === 'Home') { flip.turnToPage(0); update(); }
