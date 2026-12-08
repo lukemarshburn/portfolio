@@ -582,3 +582,44 @@ body {
 		grid-template-columns: 1fr;
 	}
 }
+
+.section-header .page-nav {
+	margin-top: 1em;
+	gap: 0.5rem;
+}
+
+.section-header .page-nav a {
+	padding: 0.45rem 0.8rem;
+	font-size: 0.72em;
+}
+
+.portfolio-project {
+	scroll-margin-top: 1.5rem;
+}
+
+.portfolio-grid-2 {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.portfolio-grid-2 .project-visual {
+	height: 17em;
+}
+
+.project-card-wide {
+	grid-column: 1 / -1;
+}
+
+.project-card-wide .project-visual {
+	height: 19em;
+}
+
+@media screen and (max-width: 600px) {
+	.portfolio-grid-2 {
+		grid-template-columns: 1fr;
+	}
+
+	.portfolio-grid-2 .project-visual,
+	.project-card-wide .project-visual {
+		height: 12em;
+	}
+}
