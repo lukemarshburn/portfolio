@@ -673,3 +673,12 @@ body {
 .image-preview.can-zoom .image-preview-hint {
 	display: block;
 }
+
+#header nav a .profile-preview.logo-preview {
+	background: #fff;
+}
+
+#header nav a .profile-preview.logo-preview img {
+	object-fit: contain;
+	padding: 18%;
+}
