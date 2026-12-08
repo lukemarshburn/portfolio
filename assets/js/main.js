@@ -23,17 +23,30 @@ const imagePreviewContent = document.getElementById('image-preview-content');
 const imagePreviewClose = imagePreview.querySelector('.image-preview-close');
 const imagePreviewStage = imagePreview.querySelector('.image-preview-stage');
 
+function openImagePreview(src, alt) {
+	setPreviewZoom(false);
+	imagePreview.classList.remove('can-zoom');
+	imagePreview.classList.add('is-loading');
+	imagePreviewContent.src = src;
+	imagePreviewContent.alt = alt;
+	imagePreview.showModal();
+}
+
+window.openImagePreview = openImagePreview;
+
 document.querySelectorAll('.project-artwork a').forEach(function(link) {
 	link.addEventListener('click', function(event) {
 		event.preventDefault();
 
 		const image = link.querySelector('img');
-		setPreviewZoom(false);
-		imagePreview.classList.remove('can-zoom');
-		imagePreview.classList.add('is-loading');
-		imagePreviewContent.src = link.href;
-		imagePreviewContent.alt = image.alt;
-		imagePreview.showModal();
+
+		// Multi-page pieces open in the flipbook viewer (assets/js/flipbook.js).
+		if (link.dataset.book && window.openBook) {
+			window.openBook(link.dataset.book, parseInt(link.dataset.page, 10) || 1);
+			return;
+		}
+
+		openImagePreview(link.href, image.alt);
 	});
 });
 

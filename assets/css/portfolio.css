@@ -682,3 +682,200 @@ body {
 	object-fit: contain;
 	padding: 18%;
 }
+
+/* Flipbook viewer (StPageFlip) for multi-page pieces */
+.book-badge {
+	position: absolute;
+	right: 0.6em;
+	bottom: 0.6em;
+	padding: 0.3em 0.7em;
+	border-radius: 999px;
+	background: rgba(15, 18, 24, 0.78);
+	color: #fff;
+	font-size: 0.62em;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	pointer-events: none;
+}
+
+.book-viewer {
+	width: 100vw;
+	height: 100vh;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: rgba(8, 10, 15, 0.97);
+	color: #fff;
+	overflow: hidden;
+	opacity: 0;
+	transition: opacity 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+
+.book-viewer[open] {
+	display: flex;
+	flex-direction: column;
+	opacity: 1;
+}
+
+@starting-style {
+	.book-viewer[open] {
+		opacity: 0;
+	}
+}
+
+.book-viewer::backdrop {
+	background: rgba(0, 0, 0, 0.6);
+}
+
+.book-bar {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex: 0 0 auto;
+	min-height: 3.25rem;
+	padding: 0.5rem 1rem;
+}
+
+.book-title {
+	flex: 1;
+	font-family: 'Space Grotesk', 'Source Sans Pro', sans-serif;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+.book-close {
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.12);
+	color: #fff;
+	font-size: 1.6rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.book-body {
+	overflow: hidden;
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	min-height: 0;
+}
+
+.book-stage {
+	flex: 0 0 auto;
+	transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* StPageFlip sets an inline min-width from minWidth; single-page books use a huge minWidth to force one page */
+.book-stage .stf__parent {
+	min-width: 0 !important;
+}
+
+.book-page {
+	background: #fff;
+	overflow: hidden;
+}
+
+.book-page img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	user-select: none;
+	-webkit-user-drag: none;
+	pointer-events: none;
+}
+
+.book-nav {
+	flex: 0 0 auto;
+	width: 3rem;
+	height: 3rem;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.08);
+	color: #fff;
+	font-size: 2rem;
+	line-height: 1;
+	cursor: pointer;
+	transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.book-nav:hover:not(:disabled),
+.book-close:hover,
+.book-zoom:hover {
+	background: rgba(255, 255, 255, 0.22);
+}
+
+.book-nav:disabled {
+	opacity: 0.25;
+	cursor: default;
+}
+
+.book-viewer footer.book-bar {
+	justify-content: center;
+}
+
+.book-counter {
+	min-width: 6em;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.08em;
+}
+
+.book-hint {
+	font-size: 0.72em;
+	letter-spacing: 0.08em;
+	color: rgba(255, 255, 255, 0.55);
+}
+
+.book-zoom {
+	padding: 0.4rem 0.9rem;
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.08);
+	color: #fff;
+	font-size: 0.8em;
+	cursor: pointer;
+}
+
+@media screen and (max-width: 760px) {
+	.book-body {
+		position: relative;
+	}
+
+	.book-nav {
+		position: absolute;
+		z-index: 5;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 2.5rem;
+		height: 2.5rem;
+		background: rgba(15, 18, 24, 0.6);
+	}
+
+	.book-prev {
+		left: 0.25rem;
+	}
+
+	.book-next {
+		right: 0.25rem;
+	}
+
+	.book-hint {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.book-viewer {
+		transition: none;
+	}
+}

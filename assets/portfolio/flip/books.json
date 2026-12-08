@@ -1,0 +1,114 @@
+{
+ "braves": {
+  "title": "Braves Baseball Magazine",
+  "width": 1386,
+  "height": 1793,
+  "pages": 16,
+  "hard": "covers"
+ },
+ "gearshift": {
+  "title": "GearShift Magazine",
+  "width": 1386,
+  "height": 1793,
+  "pages": 16,
+  "hard": "covers"
+ },
+ "dracula": {
+  "title": "Dracula",
+  "width": 1162,
+  "height": 1795,
+  "pages": 63,
+  "hard": "none"
+ },
+ "sherlock": {
+  "title": "The Adventures of Sherlock Holmes",
+  "width": 968,
+  "height": 1496,
+  "pages": 344,
+  "hard": "covers"
+ },
+ "statepark": {
+  "title": "Sam Shortline Booklet",
+  "width": 1161,
+  "height": 1794,
+  "pages": 8,
+  "hard": "covers"
+ },
+ "planner": {
+  "title": "Academic Planner",
+  "width": 1266,
+  "height": 1795,
+  "pages": 48,
+  "hard": "covers"
+ },
+ "menu": {
+  "title": "Miyama Kappo Menu",
+  "width": 1408,
+  "height": 1796,
+  "pages": 2,
+  "hard": "all"
+ },
+ "persona": {
+  "title": "Persona Junkie",
+  "width": 1787,
+  "height": 1005,
+  "pages": 4,
+  "hard": "none"
+ },
+ "goldenrush-trifold": {
+  "title": "Golden Rush Tri-Fold",
+  "width": 1793,
+  "height": 1386,
+  "pages": 2,
+  "hard": "all"
+ },
+ "valdosta": {
+  "title": "Valdosta Hometown Promo",
+  "width": 1800,
+  "height": 1800,
+  "pages": 2,
+  "hard": "all"
+ },
+ "wedding-fan": {
+  "title": "Floral Wedding Program Fan",
+  "width": 1350,
+  "height": 1800,
+  "pages": 2,
+  "hard": "all"
+ },
+ "grad-payton": {
+  "title": "Graduation Invitation: Payton",
+  "width": 1285,
+  "height": 1799,
+  "pages": 2,
+  "hard": "all"
+ },
+ "grad-rice": {
+  "title": "Graduation Invitation: Kirby",
+  "width": 1285,
+  "height": 1799,
+  "pages": 2,
+  "hard": "all"
+ },
+ "grad-holton": {
+  "title": "Graduation Invitation: Emily",
+  "width": 1799,
+  "height": 1285,
+  "pages": 2,
+  "hard": "all"
+ },
+ "pinning": {
+  "title": "Pinning Ceremony Program",
+  "width": 1161,
+  "height": 1794,
+  "pages": 4,
+  "hard": "covers"
+ },
+ "ladies-day": {
+  "title": "Ladies Day Program",
+  "width": 1161,
+  "height": 1794,
+  "pages": 8,
+  "hard": "covers"
+ }
+}
